@@ -187,47 +187,42 @@ export class SearchIndexer extends Indexer {
     const operations: Bulk_RequestBody = [];
     const deferredEntities: any[] = []; // for individual updates
     const deriveId = (entityId: string) => this.deriveUniqueEntityId(crate.rootId, entityId);
-
-    for (const entity of crate.entities()) {
-      const entityTypes: string[] = entity['@type'];
-      const matchedMappers = entityTypes.map((t) => !RecordType[t] || entity.conformsTo?.find(c => c['@id'] === RecordType[t]) ? typeMapper[t] : undefined).filter((fn) => !!fn);
-      if (matchedMappers.length) {
-        // create common index record
-        const _id = deriveId(entity['@id']);
-        // const license = resolveLicense(entity.license || parent?.license, crate, this.defaultLicense);
-        // if (!license) {
-        //   logger.error(`Skip indexing ${crateId} > ${entityId}, No License Found`);
-        //   return;
-        // }
-        // const metadataLicense = resolveMetadataLicense(crate, this.defaultMetadataLicense);
-        // doc._metadataIsPublic = metadataLicense?.metadataIsPublic;
-        // doc._metadataLicense = metadataLicense;
-        let record = createDoc(crate, entity, _id, license, metadataLicense, deferredEntities, this.propertyMapper);
-        logger.debug(`[structural] Adding ${_id}`);
-        // add additional information to record based on type
-        for (const mapType of matchedMappers) {
-          record = mapType({ properties, entity, record, crate, crateObject });
-        }
-        //console.log(record);
-        if (isFile(entity) && findExtractedTextPath(entity)) {
-          deferredEntities.push(entity);
-        }
-        operations.push({ update: { _index: elastic.entityIndex, _id } }, { doc: record, doc_as_upsert: true });
+    const batchSize = elastic.bulkBatchSize * 2;
+    const sendBatch = async () => {
+      const batch = operations.splice(0, batchSize);
+      const result = await withBackoff('bulk', () => this.client.bulk({
+        body: batch,
+        refresh: false,
+      }));
+      if (result.body.errors) {
+        logger.error(`[search] Bulk operation result errors:`);
+        const items = result.body.items.filter((item) => item.update.error).map((item) => item.update.error?.reason);
+        logger.error(items.join('\n'));
       }
-    }
+    };
+
     try {
-      const batchSize = elastic.bulkBatchSize * 2;
-      while (operations.length) {
-        const batch = operations.splice(0, batchSize);
-        const result = await withBackoff('bulk', () => this.client.bulk({
-          body: batch,
-          refresh: false,
-        }));
-        if (result.body.errors) {
-          logger.error(`[search] Bulk operation result errors:`);
-          const items = result.body.items.filter((item) => item.update.error).map((item) => item.update.error?.reason);
-          logger.error(items.join('\n'));
+      for (const entity of crate.entities()) {
+        const entityTypes: string[] = entity['@type'];
+        const matchedMappers = entityTypes.map((t) => !RecordType[t] || entity.conformsTo?.find(c => c['@id'] === RecordType[t]) ? typeMapper[t] : undefined).filter((fn) => !!fn);
+        if (matchedMappers.length) {
+          const _id = deriveId(entity['@id']);
+          let record = createDoc(crate, entity, _id, license, metadataLicense, deferredEntities, this.propertyMapper);
+          logger.debug(`[structural] Adding ${_id}`);
+          for (const mapType of matchedMappers) {
+            record = mapType({ properties, entity, record, crate, crateObject });
+          }
+          if (isFile(entity) && findExtractedTextPath(entity)) {
+            deferredEntities.push(entity);
+          }
+          operations.push({ update: { _index: elastic.entityIndex, _id } }, { doc: record, doc_as_upsert: true });
+          if (operations.length >= batchSize) {
+            await sendBatch();
+          }
         }
+      }
+      while (operations.length) {
+        await sendBatch();
       }
       await this.client.indices.refresh({ index: elastic.entityIndex });
       // index bigger data such as file content in a separate step to manage payload size

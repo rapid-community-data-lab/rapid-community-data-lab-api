@@ -14,5 +14,10 @@ describe('StructuralIndexer (regression)', () => {
   it('upserts by id (the primary key on Entity and File)', () => {
     expect(src).toMatch(/where:\s*\{\s*id:\s*data\.id\s*\}/);
   });
+
+  it('caps entity names at the 512 character column limit', () => {
+    expect(src).toMatch(/const NAME_LIMIT = 512;/);
+    expect(src).toMatch(/name: limitName\(/);
+  });
 });
 

@@ -1,7 +1,14 @@
-import { ROCrate } from 'ro-crate';
 import { logger, prisma } from '../index.ts';
 import { PromiseQueue, firstStringOrId } from '../utils.ts';
+import { entityAsCrate, isLargeCrate } from './entity_crate.ts';
 import { Indexer, RecordType } from './indexer.ts';
+
+const NAME_LIMIT = 512;
+
+function limitName(value: string) {
+  const chars = Array.from(value);
+  return chars.length > NAME_LIMIT ? chars.slice(0, NAME_LIMIT).join('') : value;
+}
 
 export class StructuralIndexer extends Indexer {
   ocflPath: string;
@@ -22,6 +29,9 @@ export class StructuralIndexer extends Indexer {
     //const objectRoot = ocflObject.root;
     //logger.info(`[structural] Indexing ${crateId}`);
     let count = 0;
+    if (isLargeCrate(crate)) {
+      logger.info(`[structural] ${crateId} has ${crate.graphSize} entities; storing bounded entity crates`);
+    }
     const pq = new PromiseQueue(4, async (opt: any) => {
       for (const tableName in opt) {
         const data = opt[tableName];
@@ -51,7 +61,7 @@ export class StructuralIndexer extends Indexer {
       const param = {
         entity: {
           id: entityId,
-          name: entity.name?.join('; ') || entityId,
+          name: limitName(entity.name?.join('; ') || entityId),
           description: entity.description?.join('; ') || '',
           entityType: crate.getContextDefinition(entityType) || RecordType[entityType as keyof typeof RecordType],
           memberOf: pickSingleMemberOf(entity),
@@ -122,18 +132,6 @@ export class StructuralIndexer extends Indexer {
     }
     return await prisma.entity.count(opt);
   }
-}
-
-function entityAsCrate(crate: ROCrate, entity: any) {
-  const newCrate = new ROCrate({ array: true, link: true });
-  for (const key in entity) {
-    newCrate.root[key] = entity[key];
-  }
-  newCrate.root['@type'].push('Dataset');
-  if (!entity.conformsTo) {
-    newCrate.root.conformsTo = crate.root.conformsTo;
-  }
-  return newCrate.toJSON();
 }
 
 function pickSingleMemberOf(entity: any) {

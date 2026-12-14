@@ -1,6 +1,7 @@
 import { logger, prisma } from '../index.ts';
 import { PromiseQueue, firstStringOrId } from '../utils.ts';
 import { entityAsCrate, isLargeCrate } from './entity_crate.ts';
+import { fileSize } from './file_size.ts';
 import { Indexer, RecordType } from './indexer.ts';
 
 const NAME_LIMIT = 512;
@@ -75,8 +76,7 @@ export class StructuralIndexer extends Indexer {
         const storagePath = entity['@id'];
         const f = await crateObject.file(storagePath);
         // contentSize from RO-Crate is typically a string (often wrapped in an array); Prisma expects BigInt.
-        const rawSize = (Array.isArray(entity.contentSize) ? entity.contentSize[0] : entity.contentSize) ?? f.size ?? 0;
-        const sizeBig = typeof rawSize === 'bigint' ? rawSize : BigInt(Math.max(0, Math.trunc(Number(rawSize)) || 0));
+        const sizeBig = fileSize(entity.contentSize, f.size);
         /* @ts-ignore */
         param.file = {
           id: entityId,

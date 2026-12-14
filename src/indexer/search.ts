@@ -169,19 +169,18 @@ export class SearchIndexer extends Indexer {
     // create indices if not exists
     const elastic = this.conf;
     try {
-      await this.client.indices.create({
+      await withBackoff('create index', () => this.client.indices.create({
         index: elastic.entityIndex,
         body: elastic.create,
-      });
+      }));
       // await this.client.indices.putSettings({
       //   index: elastic.entityIndex,
       //   body: elastic.index
       // });
     } catch (error) {
       //logger.debug('search index already exists, ignore');
-      if ((error as any).meta?.statusCode !== 400) {
-        logger.debug(error);
-      }
+      const { body: indexExists } = await this.client.indices.exists({ index: elastic.entityIndex });
+      if (!indexExists) throw error;
     }
     const { properties } = elastic.create.mappings;
     const operations: Bulk_RequestBody = [];

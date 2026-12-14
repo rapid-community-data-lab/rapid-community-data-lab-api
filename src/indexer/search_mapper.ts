@@ -21,9 +21,9 @@ const defaultEntityName: PropertyMapperFn = (value) =>
 
 const dataTypeDate: PropertyMapperFn = (value) => {
   const datestr = typeof value !== 'string' ? '' + value : value;
-  let [gte, lte] = datestr.split('/').map((d) => new Date(d).valueOf());
-  if (lte == null) lte = gte;
-  else return { gte, lte };
+  const [gte, lte = gte] = datestr.split('/').map((d) => new Date(d).valueOf());
+  if (Number.isNaN(gte) && Number.isNaN(lte)) return undefined;
+  return { gte, lte };
 };
 
 const location: PropertyMapperFn = (value, { properties }) => {

@@ -1,5 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { propertyMapper } from './search_mapper.ts';
+import { dataTypeMapper, propertyMapper } from './search_mapper.ts';
+
+describe('search_mapper dates', () => {
+  const mapDate = (value: string) => dataTypeMapper.date_range!(value, {});
+
+  it('maps a single date to a range that starts and ends on that date', () => {
+    const date = new Date('2001').valueOf();
+    expect(mapDate('2001')).toEqual({ gte: date, lte: date });
+  });
+
+  it('maps a date range to its start and end', () => {
+    expect(mapDate('2001/2005')).toEqual({ gte: new Date('2001').valueOf(), lte: new Date('2005').valueOf() });
+  });
+
+  it('leaves out a value that is not a date', () => {
+    expect(mapDate('unknown')).toBeUndefined();
+  });
+});
 
 describe('search_mapper location', () => {
   // Regression: maps a Place with geo.asWKT into the indexed location array

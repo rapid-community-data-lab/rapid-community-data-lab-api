@@ -89,6 +89,13 @@ describe('entityAsCrate', () => {
     expect(Object.keys(org).sort()).toEqual(['@id', '@type', 'name']);
   });
 
+  it.each([defaultLimit, 3])('keeps the original context with a graph limit of %i', async (limit) => {
+    config.entityCrateGraphLimit = limit;
+    const crate = await sampleCrate();
+    const json = entityAsCrate(crate, crate.getEntity('arcp://name,c/o1'));
+    expect(json['@context']).toEqual(crate['@context']);
+  });
+
   it('keeps a file crate small for crates above the limit', async () => {
     config.entityCrateGraphLimit = 3;
     const crate = await sampleCrate();

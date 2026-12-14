@@ -29,8 +29,12 @@ function stub(crate: ROCrate, id: string): Json | undefined {
   return result;
 }
 
+function emptyCrateLike(crate: ROCrate) {
+  return new ROCrate({ '@context': crate['@context'] }, { array: true, link: true });
+}
+
 function fullGraphCrate(crate: ROCrate, entity: any) {
-  const newCrate = new ROCrate({ array: true, link: true });
+  const newCrate = emptyCrateLike(crate);
   for (const key in entity) {
     newCrate.root[key] = entity[key];
   }
@@ -70,7 +74,7 @@ function boundedCrate(crate: ROCrate, entity: any) {
     const item = stub(crate, id);
     if (item) included.set(id, item);
   }
-  const newCrate = new ROCrate({ array: true, link: true });
+  const newCrate = emptyCrateLike(crate);
   for (const item of included.values()) {
     newCrate.addEntity(item);
   }

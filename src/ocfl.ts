@@ -77,26 +77,19 @@ function wrap(ocflObject: OcflObject): CrateObject {
     },
     async file(path: string) {
       const file = ocflObject.getFile({ logicalPath: path });
-      // getFile returns undefined when the path is not a logical entry (e.g. external URLs).
       if (!file) return { size: undefined as unknown as number, crc32: '' };
       const knownCrc32 = file.fixity?.crc32;
       const knownSize = file.size ?? file.fixity?.size;
-      // Fast path: both values present in the inventory/fixity block.
-      if (knownSize != null && knownCrc32) {
-        return { size: Number(knownSize), crc32: knownCrc32 };
+      const size = knownSize != null ? Number(knownSize) : Number((await file.stat()).size);
+      if (knownCrc32) {
+        return { size, crc32: knownCrc32 };
       }
-      // Fallback: read content once, derive whichever value is missing.
-      const buf: Buffer = await file.buffer();
-      const size = knownSize != null ? Number(knownSize) : buf.length;
-      let crc32hex = knownCrc32;
-      if (!crc32hex) {
-        // Fresh hasher per call so concurrent indexer tasks don't interleave.
-        const c = await createCRC32();
-        c.init();
-        c.update(buf);
-        crc32hex = c.digest('hex');
+      const c = await createCRC32();
+      c.init();
+      for await (const chunk of await file.stream()) {
+        c.update(chunk);
       }
-      return { size, crc32: crc32hex };
+      return { size, crc32: c.digest('hex') };
     }
   };
 }
@@ -109,14 +102,17 @@ export async function getIndexerState(_crateId?: string, _typee?: string) {
   };
 }
 
+async function loadCrate(ocflObject: OcflObject) {
+  const jsonContent = await ocflObject.getFile({ logicalPath: 'ro-crate-metadata.json' }).text();
+  return ROCrate.create(JSON.parse(jsonContent));
+}
+
 async function indexObject(ocflObject: OcflObject, types: string[], force?: boolean) {
   if (!ocflObject) return;
   try {
     await ocflObject.load();
     logger.debug(`Found OFCL object: ${ocflObject.id}`);
-    const jsonContent = await ocflObject.getFile({ logicalPath: 'ro-crate-metadata.json' }).text();
-    const rawCrate = JSON.parse(jsonContent);
-    const crate = await ROCrate.create(rawCrate);
+    const crate = await loadCrate(ocflObject);
     for (const t of types) {
       const indexer = INDEXER[t];
       if (indexer) {

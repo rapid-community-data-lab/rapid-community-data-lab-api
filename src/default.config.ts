@@ -19,6 +19,8 @@ export default {
     'https://docu-search.internal/terms#extractedText'
   ],
 
+  entityCrateGraphLimit: parseInt(env.ENTITY_CRATE_GRAPH_LIMIT || '5000'),
+
   indexType: {
     RepositoryCollection: 'https://w3id.org/ldac/profile#Collection',
     RepositoryObject: 'https://w3id.org/ldac/profile#Object',
@@ -39,6 +41,7 @@ export default {
     create: {
       settings: {
         index: {
+          auto_expand_replicas: '0-1',
           max_result_window: 100000,
           highlight: {
             max_analyzed_offset: 1000000

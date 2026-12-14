@@ -11,17 +11,16 @@
       "@id": "ro-crate-metadata.json",
       "@type": "CreativeWork",
       "identifier": "ro-crate-metadata.json",
-      "licence": "https://creativecommons.org/licenses/by/4.0/",
+      "license": {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      },
       "about": {
         "@id": "arcp://name,bundled"
       }
     },
     {
       "@id": "arcp://name,bundled",
-      "@type": [
-        "Dataset",
-        "RepositoryCollection"
-      ],
+      "@type": ["Dataset", "RepositoryCollection"],
       "conformsTo": {
         "@id": "https://w3id.org/ldac/profile#Collection"
       },
@@ -63,27 +62,76 @@
       "spatialCoverage": {
         "@id": "#place_A-QLD"
       },
-      "indexableText": [
+      "ldac:indexableText": [
         {
           "@id": "data.txt"
         }
       ],
-      "hasPart": [
+      "hasPart": [{ "@id": "data.txt" }, { "@id": "image.jpg" }],
+      "pcdm:hasMember": [{ "@id": "arcp://name,bundled/ch1" }, { "@id": "arcp://name,bundled/ch2" }, { "@id": "arcp://name,bundled/intro" }]
+    },
+    {
+      "@id": "arcp://name,bundled/ch1",
+      "@type": ["RepositoryCollection"],
+      "conformsTo": {
+        "@id": "https://w3id.org/ldac/profile#Collection"
+      },
+      "name": "Corpus of Oni Chapter 1",
+      "description": "Sub collection 1 - test pcdm:hasMember",
+      "license": {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "publisher": {
+        "@id": "https://ldaca.edu.au"
+      },
+      "datePublished": "2023-12-21",
+      "author": [
         {
-          "@id": "data.txt"
-        },
-        {
-          "@id": "image.jpg"
+          "@id": "https://orcid.org/0001"
         }
       ],
-      "pcdm:hasMember": [
+      "rightsHolder": {
+        "@id": "https://ldaca.edu.au"
+      },
+      "accountablePerson": {
+        "@id": "https://orcid.org/0001"
+      },
+      "inLanguage": {
+        "@id": "https://glottolog.org/resource/languoid/id/stan1293"
+      },
+      "hasPart": [{ "@id": "data.txt" }, { "@id": "image.jpg" }],
+      "pcdm:hasMember": [{ "@id": "arcp://name,bundled/ch1/history" }]
+    },
+    {
+      "@id": "arcp://name,bundled/ch2",
+      "@type": ["RepositoryCollection"],
+      "conformsTo": {
+        "@id": "https://w3id.org/ldac/profile#Collection"
+      },
+      "name": "Corpus of Oni Chapter 2",
+      "description": "Sub collection 2 - test hasPart",
+      "license": {
+        "@id": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "publisher": {
+        "@id": "https://ldaca.edu.au"
+      },
+      "datePublished": "2023-12-21",
+      "author": [
         {
-          "@id": "arcp://name,bundled/intro"
-        },
-        {
-          "@id": "arcp://name,bundled/history"
+          "@id": "https://orcid.org/0001"
         }
-      ]
+      ],
+      "rightsHolder": {
+        "@id": "https://ldaca.edu.au"
+      },
+      "accountablePerson": {
+        "@id": "https://orcid.org/0001"
+      },
+      "inLanguage": {
+        "@id": "https://glottolog.org/resource/languoid/id/stan1293"
+      },
+      "hasPart": [{ "@id": "arcp://name,bundled/ch2/facts" }]
     },
     {
       "@id": "https://creativecommons.org/licenses/by/4.0/",
@@ -174,7 +222,7 @@
         "@id": "https://orcid.org/0001"
       },
       "citation": "Journal of the Ancient, 2000",
-      "communicationMode": {
+      "ldac:communicationMode": {
         "@id": "https://w3id.org/ldac/terms#WrittenLanguage"
       },
       "conformsTo": {
@@ -187,29 +235,36 @@
         },
         {
           "@id": "media/intro.mpeg"
+        },
+        {
+          "@id": "non_existent_file.txt"
         }
       ],
-      "indexableText": {
+      "ldac:indexableText": {
         "@id": "intro.txt"
       },
       "inLanguage": {
         "@id": "https://glottolog.org/resource/languoid/id/stan1293"
       },
-      "name": "Introduction to Oni"
+      "name": "Introduction to Oni",
+      "contentLocation": {
+        "@id": "#place_A-QLD"
+      }
     },
     {
-      "@id": "arcp://name,bundled/history",
+      "@id": "arcp://name,bundled/ch1/history",
       "@type": "RepositoryObject",
       "author": {
         "@id": "https://orcid.org/0002"
       },
-      "communicationMode": {
+      "ldac:communicationMode": {
         "@id": "https://w3id.org/ldac/terms#WrittenLanguage"
       },
       "conformsTo": {
         "@id": "https://w3id.org/ldac/profile#Object"
       },
       "dateCreated": "1788",
+      "pcdm:memberOf": { "@id": "arcp://name,bundled/ch1" },
       "hasPart": [
         {
           "@id": "history.pdf"
@@ -221,6 +276,25 @@
       "name": "History of Oni"
     },
     {
+      "@id": "arcp://name,bundled/ch2/facts",
+      "@type": "RepositoryObject",
+      "author": {
+        "@id": "https://orcid.org/0002"
+      },
+      "ldac:communicationMode": {
+        "@id": "https://w3id.org/ldac/terms#WrittenLanguage"
+      },
+      "conformsTo": {
+        "@id": "https://w3id.org/ldac/profile#Object"
+      },
+      "dateCreated": "1788",
+      "hasPart": [{ "@id": "facts.csv" }],
+      "inLanguage": {
+        "@id": "https://glottolog.org/resource/languoid/id/stan1293"
+      },
+      "name": "Facts of Oni"
+    },
+    {
       "@id": "intro.txt",
       "@type": "File",
       "dateModified": "2021-11-10T11:16:31+11:00",
@@ -229,15 +303,35 @@
       "inLanguage": {
         "@id": "https://glottolog.org/resource/languoid/id/stan1293"
       },
-      "name": "Intro Text"
+      "name": "Intro Text",
+      "author": [{ "@id": "arcp://name,people/JohnSmith" }, { "@id": "arcp://name,people/JaneSmith" }]
+    },
+    {
+      "@id": "facts.csv",
+      "@type": "File",
+      "description": "Facts",
+      "encodingFormat": "text/csv",
+      "name": "Facts Table",
+      "license": {
+        "@id": "https://choosealicense.com/no-permission/"
+      },
+      "author": [{ "@id": "arcp://name,people/JohnSmith" }, { "@id": "arcp://name,people/JaneSmith" }]
+    },
+    {
+      "@id": "non_existent_file.txt",
+      "@type": "File",
+      "description": "Test if file does not exist",
+      "name": "non_existent_file"
     },
     {
       "@id": "media/intro.mpeg",
       "@type": "File",
       "dateModified": "2021-11-10T11:16:31+11:00",
       "description": "Test video",
-      "encodingFormat": "audio/mpeg",
-      "name": "Corpus of Oni Test Video"
+      "encodingFormat": "video/mpeg",
+      "name": "Corpus of Oni Test Video",
+      "contentSize": 163840,
+      "editor": { "@id": "arcp://name,people/JohnSmith" }
     },
     {
       "@id": "history.pdf",
@@ -270,9 +364,6 @@
     {
       "@id": "https://github.com/Language-Research-Technology/crate-o",
       "@type": "SoftwareApplication",
-      "conformsTo": {
-        "@id": "https://w3id.org/ldac/profile#SoftwareApplication"
-      },
       "name": "Crate-O",
       "datePublished": "2026-04-11",
       "author": {
